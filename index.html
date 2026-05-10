@@ -1,0 +1,309 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Latihan Soal - Bahasa Indonesia Kelas 6</title>
+  <style>
+    :root {
+      --bg-start: #DDFF1F;
+      --bg-end: #1FFF41;
+      --primary: #2c3e50;
+      --accent: #27ae60;
+    }
+    * { box-sizing: border-box; }
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      margin: 0;
+      padding: 0;
+      min-height: 100vh;
+      background: linear-gradient(135deg, var(--bg-start), var(--bg-end));
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      color: #333;
+    }
+    .container {
+      background: rgba(255, 255, 255, 0.95);
+      border-radius: 16px;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+      width: 95%;
+      max-width: 750px;
+      padding: 30px;
+      margin: 20px 0;
+    }
+    h1, h2 { text-align: center; color: var(--primary); margin-bottom: 5px; }
+    .subtitle { text-align: center; color: #666; margin-bottom: 25px; }
+    .screen { display: none; animation: fadeIn 0.4s ease; }
+    .screen.active { display: block; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+    
+    .input-group { text-align: center; margin-top: 20px; }
+    input[type="text"], textarea {
+      width: 100%; padding: 12px; border: 2px solid #ddd; border-radius: 8px; font-size: 16px;
+    }
+    textarea { min-height: 100px; resize: vertical; }
+    button {
+      background: var(--accent); color: white; border: none; padding: 12px 24px; border-radius: 8px;
+      font-size: 16px; cursor: pointer; margin: 5px; transition: 0.2s;
+    }
+    button:hover { opacity: 0.9; transform: translateY(-1px); }
+    button.secondary { background: #7f8c8d; }
+    
+    .progress { text-align: center; margin-bottom: 15px; font-weight: 600; color: #555; }
+    .question-box { background: #f8f9fa; padding: 20px; border-radius: 12px; margin-bottom: 20px; }
+    .question-text { font-size: 18px; margin-bottom: 15px; font-weight: 600; line-height: 1.5; }
+    .options label {
+      display: block; padding: 12px; margin: 8px 0; background: #fff; border: 2px solid #e9ecef;
+      border-radius: 8px; cursor: pointer; transition: 0.2s;
+    }
+    .options label:hover { border-color: var(--accent); background: #f0fdf4; }
+    .options input[type="radio"] { margin-right: 10px; }
+    .nav-buttons { display: flex; justify-content: space-between; margin-top: 20px; }
+    
+    .result-score { font-size: 56px; font-weight: bold; text-align: center; color: var(--accent); margin: 20px 0; }
+    .result-name { text-align: center; font-size: 20px; margin-bottom: 10px; }
+    .btn-container { text-align: center; margin-top: 20px; }
+    
+    .answer-key { text-align: left; max-height: 60vh; overflow-y: auto; padding-right: 5px; }
+    .answer-item {
+      margin-bottom: 20px; padding: 15px; background: #f8f9fa; border-radius: 8px; 
+      border-left: 5px solid var(--accent); box-shadow: 0 2px 5px rgba(0,0,0,0.05);
+    }
+    .answer-item h4 { margin: 0 0 10px 0; color: var(--primary); }
+    .correct-ans { color: #27ae60; font-weight: bold; margin-top: 5px; }
+    .explanation { color: #555; font-style: italic; margin-top: 8px; font-size: 14px; line-height: 1.4; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <!-- Layar Mulai -->
+    <div id="start-screen" class="screen active">
+      <h1>Latihan Soal - Bahasa Indonesia Kelas 6</h1>
+      <p class="subtitle">Try Out US - Soal Nomor 21-30</p>
+      <div class="input-group">
+        <label for="student-name">Silahkan masukkan nama:</label><br><br>
+        <input type="text" id="student-name" placeholder="Nama lengkap">
+        <p id="name-error" style="color:red; display:none; margin-top:5px;">Nama harus diisi untuk memulai!</p>
+        <br><br>
+        <button onclick="startQuiz()">Mulai Ujian</button>
+      </div>
+    </div>
+
+    <!-- Layar Soal -->
+    <div id="quiz-screen" class="screen">
+      <div class="progress">Lembar Soal | <span id="current-q">1</span>/10 | Bahasa Indonesia</div>
+      <div id="question-container"></div>
+      <div class="nav-buttons">
+        <button class="secondary" onclick="prevQuestion()" id="btn-prev" disabled>Kembali</button>
+        <button onclick="nextQuestion()" id="btn-next">Lanjut</button>
+      </div>
+    </div>
+
+    <!-- Layar Hasil -->
+    <div id="result-screen" class="screen">
+      <h2>Latihan Selesai!</h2>
+      <p class="result-name">Selamat, <span id="result-name"></span>!</p>
+      <div class="result-score"><span id="score">0</span></div>
+      <p style="text-align:center; margin-top: -10px; color:#666;">Skor Anda</p>
+      <div class="btn-container">
+        <button onclick="showAnswers()" disabled>Pembahasan</button>
+        <button class="secondary" onclick="restartQuiz()">Coba Lagi</button>
+      </div>
+    </div>
+
+    <!-- Layar Kunci Jawaban -->
+    <div id="answers-screen" class="screen">
+      <h2>Kunci & Pembahasan</h2>
+      <div id="answers-container" class="answer-key"></div>
+      <div class="btn-container">
+        <button class="secondary" onclick="showResults()">Kembali ke Hasil</button>
+        <button onclick="restartQuiz()">Coba Lagi</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const questions = [
+      {
+        type: 'mc',
+        text: '1. Dalam mengisi formulir daftar riwayat hidup, bagian yang berisi informasi mengenai sekolah tempat kita belajar disebut ....',
+        options: ['A. Identitas diri', 'B. Riwayat pendidikan', 'C. Pengalaman kerja', 'D. Prestasi'],
+        correct: 'B',
+        explanation: 'Pembahasan: Informasi mengenai sekolah (TK, SD, SMP, dsb) masuk ke dalam kategori riwayat pendidikan.'
+      },
+      {
+        type: 'mc',
+        text: '2. Teks eksplanasi bertujuan untuk ....',
+        options: ['A. Menceritakan pengalaman liburan yang menyenangkan', 'B. Menjelaskan proses terjadinya suatu fenomena alam atau sosial', 'C. Mengajak pembaca untuk membeli suatu produk', 'D. Menggambarkan keindahan suatu tempat secara detail'],
+        correct: 'B',
+        explanation: 'Pembahasan: Inti teks eksplanasi adalah menjawab pertanyaan "bagaimana" dan "mengapa" suatu fenomena terjadi.'
+      },
+      {
+        type: 'mc',
+        text: '3. Perhatikan ciri-ciri karya sastra berikut:\n(1) Memiliki rima dan bait\n(2) Berbentuk paragraf\n(3) Bahasanya bebas (tidak terikat aturan sajak)\n(4) Alurnya jelas\nCiri-ciri prosa ditunjukkan oleh nomor ....',
+        options: ['A. (1) dan (2)', 'B. (1) dan (3)', 'C. (2) dan (3)', 'D. (2) dan (4)'],
+        correct: 'C',
+        explanation: 'Pembahasan: Prosa berbentuk paragraf dan bahasanya tidak terikat rima (bebas), berbeda dengan puisi.'
+      },
+      {
+        type: 'mc',
+        text: '4. Roni baru saja mengamati pertumbuhan tanaman kacang hijau di laboratorium sekolah. Setelah selesai, Roni harus menyusun sebuah ....',
+        options: ['A. Laporan kunjungan', 'B. Laporan pengamatan', 'C. Daftar riwayat hidup', 'D. Teks pidato'],
+        correct: 'B',
+        explanation: 'Pembahasan: Karena kegiatannya adalah mengamati pertumbuhan tanaman, maka hasilnya disebut laporan pengamatan.'
+      },
+      {
+        type: 'mc',
+        text: '5. "Ibu sangat telaten merawat tanaman hias di teras rumah."\nMakna kata telaten pada kalimat di atas adalah ....',
+        options: ['A. Cepat dan tangkas', 'B. Sabar dan teliti', 'C. Malas-malasan', 'D. Sangat kuat'],
+        correct: 'B',
+        explanation: 'Pembahasan: Berdasarkan KBBI, telaten berarti sabar dan teliti dalam mengerjakan sesuatu.'
+      },
+      {
+        type: 'mc',
+        text: '6. Kakak ... baju yang robek itu dengan jarum dan benang.\nKata berimbuhan yang tepat untuk melengkapi kalimat di atas adalah ....',
+        options: ['A. dijahit', 'B. jahitan', 'C. penjahit', 'D. menjahit'],
+        correct: 'D',
+        explanation: 'Pembahasan: Kalimat tersebut membutuhkan kata kerja aktif transitif dengan imbuhan me- untuk subjek (Kakak).'
+      },
+      {
+        type: 'mc',
+        text: '7. Penulisan huruf kapital yang tepat di bawah ini adalah ....',
+        options: ['A. Andi lahir pada hari senin di kota Surabaya.', 'B. Andi lahir pada hari Senin di kota surabaya.', 'C. Andi lahir pada hari Senin di Kota Surabaya.', 'D. andi lahir pada hari Senin di Kota surabaya.'],
+        correct: 'C',
+        explanation: 'Pembahasan: Nama orang (Andi), nama hari (Senin), dan nama geografis (Kota Surabaya) harus diawali huruf kapital.'
+      },
+      {
+        type: 'mc',
+        text: '8. Bagian akhir dalam teks eksplanasi yang berisi simpulan atau pandangan penulis disebut ....',
+        options: ['A. Pernyataan umum', 'B. Deretan penjelas', 'C. Interpretasi', 'D. Orientasi'],
+        correct: 'C',
+        explanation: 'Pembahasan: Struktur teks eksplanasi terdiri dari Pernyataan Umum, Deretan Penjelas, dan ditutup dengan Interpretasi.'
+      },
+      {
+        type: 'essay',
+        text: '9. Sebutkan 3 syarat yang harus dipenuhi agar sebuah kalimat dapat dikatakan sebagai kalimat efektif!',
+        correct: '1. Sesuai dengan ejaan yang disempurnakan (PUEBI/EYD).\n2. Memiliki unsur kalimat yang lengkap (minimal ada Subjek dan Predikat).\n3. Tidak bermakna ganda (ambigu) dan tidak boros kata (hemat).',
+        explanation: 'Pembahasan Essay: Jawaban mencakup ketepatan ejaan, kelengkapan struktur SPOK, dan efisiensi/ketegasan makna.'
+      },
+      {
+        type: 'essay',
+        text: '10. Di mana sajakah letak ide pokok dalam sebuah paragraf? Jelaskan istilahnya!',
+        correct: '1. Awal paragraf: Disebut paragraf Deduktif.\n2. Akhir paragraf: Disebut paragraf Induktif.\n3. Awal dan Akhir: Disebut paragraf Campuran.',
+        explanation: 'Pembahasan Essay: Ide pokok bisa berada di awal (deduktif), akhir (induktif), atau kedua-duanya (campuran/variabel).'
+      }
+    ];
+
+    let currentQuestion = 0;
+    let userAnswers = [];
+    let studentName = '';
+
+    function startQuiz() {
+      const nameInput = document.getElementById('student-name').value.trim();
+      if (!nameInput) {
+        document.getElementById('name-error').style.display = 'block';
+        return;
+      }
+      document.getElementById('name-error').style.display = 'none';
+      studentName = nameInput;
+      currentQuestion = 0;
+      userAnswers = new Array(questions.length).fill(null);
+      switchScreen('quiz-screen');
+      renderQuestion();
+    }
+
+    function switchScreen(screenId) {
+      document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+      document.getElementById(screenId).classList.add('active');
+    }
+
+    function renderQuestion() {
+      const q = questions[currentQuestion];
+      document.getElementById('current-q').textContent = currentQuestion + 1;
+      
+      let html = `<div class="question-box">
+                    <div class="question-text">${q.text.replace(/\n/g, '<br>')}</div>`;
+      
+      if (q.type === 'mc') {
+        html += `<div class="options">`;
+        q.options.forEach((opt) => {
+          const val = opt.charAt(0);
+          const checked = userAnswers[currentQuestion] === val ? 'checked' : '';
+          html += `<label><input type="radio" name="q${currentQuestion}" value="${val}" ${checked} onchange="saveAnswer('${val}')"> ${opt}</label>`;
+        });
+        html += `</div>`;
+      } else {
+        const savedVal = userAnswers[currentQuestion] || '';
+        html += `<textarea placeholder="Tulis jawaban Anda di sini..." oninput="saveAnswer(this.value)">${savedVal}</textarea>`;
+      }
+      html += `</div>`;
+      
+      document.getElementById('question-container').innerHTML = html;
+      document.getElementById('btn-prev').disabled = currentQuestion === 0;
+      document.getElementById('btn-next').textContent = currentQuestion === questions.length - 1 ? 'Selesai' : 'Lanjut';
+    }
+
+    function saveAnswer(val) {
+      userAnswers[currentQuestion] = val;
+    }
+
+    function nextQuestion() {
+      if (currentQuestion < questions.length - 1) {
+        currentQuestion++;
+        renderQuestion();
+      } else {
+        finishQuiz();
+      }
+    }
+
+    function prevQuestion() {
+      if (currentQuestion > 0) {
+        currentQuestion--;
+        renderQuestion();
+      }
+    }
+
+    function finishQuiz() {
+      let score = 0;
+      questions.forEach((q, i) => {
+        if (q.type === 'mc' && userAnswers[i] === q.correct) {
+          score += 10;
+        } else if (q.type === 'essay' && userAnswers[i] && userAnswers[i].trim().length > 5) {
+          score += 10; // Poin diberikan jika esai telah diisi (evaluasi manual disarankan)
+        }
+      });
+      document.getElementById('score').textContent = score;
+      document.getElementById('result-name').textContent = studentName;
+      switchScreen('result-screen');
+    }
+
+    function showAnswers() {
+      let html = '';
+      questions.forEach((q, i) => {
+        html += `<div class="answer-item">
+                   <h4>Soal ${i + 1}:</h4>
+                   ${q.text.replace(/\n/g, '<br>')}<br><br>`;
+        if (q.type === 'mc') {
+          html += `<div class="correct-ans">✅ Jawaban: ${q.correct}</div>`;
+        } else {
+          html += `<div class="correct-ans">📝 Jawaban Model:</div><div style="background:#fff; padding:8px; border-radius:6px; margin:5px 0;">${q.correct.replace(/\n/g, '<br>')}</div>`;
+        }
+        html += `<div class="explanation">${q.explanation}</div>`;
+        html += `</div>`;
+      });
+      document.getElementById('answers-container').innerHTML = html;
+      switchScreen('answers-screen');
+    }
+
+    function showResults() { switchScreen('result-screen'); }
+
+    function restartQuiz() {
+      currentQuestion = 0;
+      userAnswers = new Array(questions.length).fill(null);
+      document.getElementById('student-name').value = '';
+      switchScreen('start-screen');
+    }
+  </script>
+</body>
+</html>
